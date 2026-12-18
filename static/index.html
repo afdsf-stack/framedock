@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrameDock — video editing by conversation</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <meta name="description" content="Watch your footage, find the story, and edit video by conversation.">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand"><span class="brandmark">◧</span><span>FrameDock</span><span class="brand-sub">STUDIO</span></div>
+      <div class="top-actions"><span id="saveState" class="save-state">Ready</span><button id="saveBtn" class="ghost" title="Save edit plan">Save project</button><label class="ghost file-label">Open project<input id="projectFile" type="file" accept="application/json"></label><button id="exportBtn" class="primary" disabled>Export MP4 <span>↗</span></button></div>
+    </header>
+
+    <main class="workspace">
+      <aside class="left-panel">
+        <section class="panel-heading"><div class="eyebrow">YOUR PROJECT</div><h2>Media & edit</h2><p>One source video. Every change stays editable.</p></section>
+        <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Upload video"><span class="drop-icon">＋</span><strong>Drop your video here</strong><span>or click to browse · MP4, MOV, WebM</span><input id="videoFile" type="file" accept="video/mp4,video/quicktime,video/webm,video/x-matroska" hidden></div>
+        <div id="fileInfo" class="file-info hidden"><span class="file-dot"></span><div><strong id="fileName"></strong><small id="fileMeta"></small></div><button id="deleteCloudBtn" class="icon-button hidden" title="Delete uploaded OpenAI copy">☁̸</button><button id="replaceBtn" class="icon-button" title="Replace video">↻</button></div>
+        <div class="panel-divider"></div>
+        <div class="section-title"><span>EDIT SETTINGS</span><span class="muted">01</span></div>
+        <div class="setting"><label for="format">Canvas</label><select id="format"><option value="landscape">16:9 · Landscape</option><option value="portrait">9:16 · Portrait</option><option value="square">1:1 · Square</option></select></div>
+        <div class="setting"><label for="effect">Look</label><select id="effect"><option value="none">Original</option><option value="vivid">Vivid</option><option value="mono">Monochrome</option><option value="warm">Warm</option><option value="cool">Cool</option></select></div>
+        <div class="setting switch-row"><div><label for="captions">Captions</label><small>Burn transcript into export</small></div><input id="captions" type="checkbox" role="switch"></div>
+        <div class="panel-divider"></div>
+        <div class="section-title"><span>SELECTED CLIP</span><span id="selectedLabel" class="muted">None</span></div>
+        <div id="clipEditor" class="clip-editor muted">Upload footage to begin.</div>
+      </aside>
+
+      <section class="center-panel">
+        <div class="viewer-head"><div><div class="eyebrow">PREVIEW MONITOR</div><h1>Your story, in focus.</h1></div><div id="viewerDuration" class="time-pill">00:00 / 00:00</div></div>
+        <div id="viewerFrame" class="viewer-frame landscape"><div id="emptyViewer" class="empty-viewer"><div class="empty-art"><span>▶</span><i></i></div><strong>Give your footage a first look</strong><p>Upload a video and tell FrameDock what you want to make.</p></div><video id="previewVideo" class="hidden" playsinline preload="metadata"></video><div id="titleOverlay" class="title-overlay hidden"></div><div id="captionOverlay" class="caption-overlay hidden"></div></div>
+        <div class="transport"><button id="playBtn" class="play-button" disabled>▶</button><button id="stopBtn" class="icon-button" disabled title="Stop">■</button><input id="scrubber" type="range" min="0" max="100" value="0" disabled><span id="currentTime" class="mono">00:00</span><button id="muteBtn" class="icon-button" disabled title="Mute or unmute">♫</button></div>
+        <div class="timeline-head"><div><div class="eyebrow">EDIT TIMELINE</div><h2>Sequence <span id="clipCount" class="count">0 clips</span></h2></div><button id="addClipBtn" class="ghost" disabled>＋ Add clip</button></div>
+        <div id="timeline" class="timeline"><div class="timeline-empty">Clips will appear here after you upload a video.</div></div>
+        <div class="lower-tabs"><button id="transcriptTab" class="tab active">Transcript</button><button id="insightsTab" class="tab">AI suggestions</button></div>
+        <div id="transcriptPanel" class="lower-panel"><div class="lower-intro">Edit the words below. Turn on captions to include them in your export.</div><div id="transcriptList" class="transcript-list"><div class="muted">A transcript appears after Astra analyzes your video. You can add lines manually, too.</div></div><button id="addLineBtn" class="text-button" disabled>＋ Add transcript line</button></div>
+        <div id="insightsPanel" class="lower-panel hidden"><div class="lower-intro">Astra watches your footage and suggests edits grounded in what it sees and hears.</div><div id="suggestionsList" class="suggestions-list"><div class="muted">Analyze a video to get suggestions.</div></div></div>
+      </section>
+
+      <aside class="right-panel">
+        <div class="assistant-head"><div class="assistant-avatar">✦</div><div><div class="eyebrow">CREATIVE PARTNER</div><h2>Ask FrameDock</h2></div><button id="keyBtn" class="icon-button key-button" title="API key settings">⚙</button></div>
+        <div id="chatLog" class="chat-log"><div class="chat-message assistant"><div class="chat-author">FRAMEDOCK</div><p>Upload your video, then tell me the kind of edit you want. I can find the best moments, suggest improvements, write titles, and build a transcript.</p></div><div class="prompt-starters"><div class="eyebrow">TRY ASKING</div><button class="starter" data-prompt="Make a punchy 30-second highlight with a strong opening.">Make a punchy 30-second highlight <span>↗</span></button><button class="starter" data-prompt="Find the best moments and add concise titles.">Find the best moments and add titles <span>↗</span></button><button class="starter" data-prompt="Make a vertical social clip with captions.">Make a vertical social clip <span>↗</span></button></div></div>
+        <form id="chatForm" class="chat-compose"><div id="attachedFile" class="attached-file hidden"></div><textarea id="chatInput" placeholder="Attach footage and ask for an edit…" rows="3" aria-label="Ask for an edit"></textarea><div class="compose-bottom"><div class="compose-tools"><button id="attachBtn" class="attach-button" type="button" title="Attach or replace source video">＋</button><span id="aiStatus">Astra ready with API key</span></div><button id="sendBtn" class="send-button" type="submit" disabled>↑</button></div></form>
+      </aside>
+    </main>
+  </div>
+
+  <div id="keyDialog" class="modal-backdrop hidden"><div class="modal"><button id="closeKey" class="modal-close">×</button><div class="eyebrow">ASTRA CONNECTION</div><h2>Connect OpenAI</h2><p>Enter your OpenAI API key to enable video analysis and chat edits. It stays in this browser tab and is sent to the FrameDock server for API requests.</p><input id="apiKey" type="password" placeholder="sk-…" autocomplete="off"><div class="modal-actions"><button id="clearKey" class="ghost">Clear key</button><button id="saveKey" class="primary">Use key</button></div><small>Manual editing and MP4 export work without a key.</small></div></div>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
